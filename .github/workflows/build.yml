@@ -48,6 +48,12 @@ jobs:
         working-directory: ow
         run: grep -q '^CONFIG_MTD_VIRT_CONCAT=y' build_dir/target-*/linux-ipq40xx_generic/linux-6.12*/.config
 
+      - name: Cek config FIT
+        working-directory: ow
+        run: |
+          staging_dir/host/bin/mkimage -l bin/targets/ipq40xx/generic/*mojo_c-100-initramfs*.itb | tee /tmp/fit.txt
+          grep -qF 'config@ap.dk01.1-c1' /tmp/fit.txt
+
       - uses: actions/upload-artifact@v4
         with:
           name: openwrt-c100

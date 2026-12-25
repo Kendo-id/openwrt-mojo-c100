@@ -13,6 +13,7 @@ define Device/mojo_c-100
 	DEVICE_VENDOR := Mojo
 	DEVICE_MODEL := C-100
 	SOC := qcom-ipq4018
+	DEVICE_DTS_CONFIG := config@ap.dk01.1-c1
 	KERNEL_SIZE := 4096k
 	IMAGE_SIZE := 64000k
 	DEVICE_PACKAGES := kmod-gpio-pca953x i2c-tools
