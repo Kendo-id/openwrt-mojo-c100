@@ -149,8 +149,8 @@
 			partition@60000 { label = "QSEE"; reg = <0x60000 0x60000>; read-only; };
 			partition@c0000 { label = "CDT"; reg = <0xc0000 0x10000>; read-only; };
 			partition@d0000 { label = "DDRPARAMS"; reg = <0xd0000 0x10000>; read-only; };
-			partition@e0000 { label = "APPSBL"; reg = <0xe0000 0x80000>; read-only; };
-			partition@160000 { label = "APPSBLENV"; reg = <0x160000 0x10000>; read-only; };
+			partition@e0000 { label = "APPSBLENV"; reg = <0xe0000 0x10000>; read-only; };
+			partition@f0000 { label = "APPSBL"; reg = <0xf0000 0x80000>; read-only; };
 
 			partition@170000 {
 				label = "ART";
