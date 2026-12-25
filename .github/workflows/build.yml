@@ -1,0 +1,50 @@
+name: build-c100
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependensi
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang flex bison g++ gawk gettext git \
+            libncurses-dev libssl-dev python3-setuptools rsync swig unzip zlib1g-dev file wget
+
+      - name: Source OpenWrt
+        run: |
+          git clone --depth 1 --branch v25.12.7 https://github.com/openwrt/openwrt.git ow
+          sh apply.sh ow
+          cd ow
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Config
+        working-directory: ow
+        run: |
+          cat > .config <<'CFG'
+          CONFIG_TARGET_ipq40xx=y
+          CONFIG_TARGET_ipq40xx_generic=y
+          CONFIG_TARGET_ipq40xx_generic_DEVICE_mojo_c-100=y
+          CONFIG_TARGET_ROOTFS_INITRAMFS=y
+          CONFIG_PACKAGE_luci=y
+          CFG
+          make defconfig
+          grep -q 'DEVICE_mojo_c-100=y' .config
+          grep -q 'CONFIG_PACKAGE_kmod-gpio-pca953x=y' .config
+          grep -q 'CONFIG_PACKAGE_i2c-tools=y' .config
+
+      - name: Build
+        working-directory: ow
+        run: |
+          make download -j8
+          make -j$(nproc) || make -j1 V=s
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-c100
+          path: ow/bin/targets/ipq40xx/generic/
