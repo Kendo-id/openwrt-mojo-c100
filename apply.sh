@@ -14,13 +14,15 @@ define Device/mojo_c-100
 	DEVICE_MODEL := C-100
 	SOC := qcom-ipq4018
 	KERNEL_SIZE := 4096k
-	IMAGE_SIZE := 26624k
-	SUPPORTED_DEVICES += glinet,gl-b1300
+	IMAGE_SIZE := 64000k
 	DEVICE_PACKAGES := kmod-gpio-pca953x i2c-tools
 	IMAGE/sysupgrade.bin := append-kernel | append-rootfs | pad-rootfs | append-metadata
 endef
 TARGET_DEVICES += mojo_c-100
 MK
+
+# gabungkan dua chip SPI NOR (mtd-concat)
+echo 'CONFIG_MTD_VIRT_CONCAT=y' >> $T/config-6.12
 
 N=$T/base-files/etc/board.d/02_network
 sed -i 's/^\tnetgear,rbs20)$/\tmojo,c-100|\\\n\tnetgear,rbs20)/' $N

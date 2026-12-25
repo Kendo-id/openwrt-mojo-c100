@@ -20,6 +20,23 @@
 		reg = <0x80000000 0x10000000>;
 	};
 
+	virtual-flash {
+		compatible = "mtd-concat";
+		devices = <&fwconcat0>, <&fwconcat1>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				compatible = "denx,fit";
+				label = "firmware";
+				reg = <0x0 0x0>;
+			};
+		};
+	};
+
 	soc {
 		tcsr@1949000 {
 			compatible = "qcom,tcsr";
@@ -178,16 +195,14 @@
 				};
 			};
 
-			/* offset & ukuran sama dengan layout GL-B1300 */
-			partition@180000 {
-				compatible = "denx,fit";
-				label = "firmware";
+			/* digabung dengan flash kedua, lihat node virtual-flash */
+			fwconcat0: partition@180000 {
+				label = "fwconcat0";
 				reg = <0x180000 0x1e80000>;
 			};
 		};
 	};
 
-	/* flash kedua: hanya baca, untuk diperiksa dan dibackup */
 	flash@1 {
 		compatible = "jedec,spi-nor";
 		reg = <1>;
@@ -198,7 +213,10 @@
 			#address-cells = <1>;
 			#size-cells = <1>;
 
-			partition@0 { label = "flash2"; reg = <0x0 0x2000000>; read-only; };
+			fwconcat1: partition@0 {
+				label = "fwconcat1";
+				reg = <0x0 0x2000000>;
+			};
 		};
 	};
 };
@@ -232,12 +250,10 @@
 	status = "okay";
 	nvmem-cell-names = "pre-calibration";
 	nvmem-cells = <&precal_art_1000>;
-	qcom,ath10k-calibration-variant = "GL-B1300";
 };
 
 &wifi1 {
 	status = "okay";
 	nvmem-cell-names = "pre-calibration";
 	nvmem-cells = <&precal_art_5000>;
-	qcom,ath10k-calibration-variant = "GL-B1300";
 };

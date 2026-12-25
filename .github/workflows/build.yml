@@ -44,6 +44,10 @@ jobs:
           make download -j8
           make -j$(nproc) || make -j1 V=s
 
+      - name: Cek driver penggabung flash
+        working-directory: ow
+        run: grep -q '^CONFIG_MTD_VIRT_CONCAT=y' build_dir/target-*/linux-ipq40xx_generic/linux-6.12*/.config
+
       - uses: actions/upload-artifact@v4
         with:
           name: openwrt-c100
