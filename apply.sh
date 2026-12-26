@@ -25,6 +25,10 @@ MK
 # gabungkan dua chip SPI NOR (mtd-concat)
 echo 'CONFIG_MTD_VIRT_CONCAT=y' >> $T/config-6.12
 
+# board file WiFi (data WP8331), menimpa board-2.bin bawaan
+mkdir -p files/lib/firmware/ath10k/QCA4019/hw1.0
+cp "$SRC/board-2.bin" files/lib/firmware/ath10k/QCA4019/hw1.0/board-2.bin
+
 N=$T/base-files/etc/board.d/02_network
 sed -i 's/^\tnetgear,rbs20)$/\tmojo,c-100|\\\n\tnetgear,rbs20)/' $N
 grep -q 'mojo,c-100' $N

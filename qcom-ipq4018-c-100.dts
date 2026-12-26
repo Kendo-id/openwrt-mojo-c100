@@ -272,12 +272,14 @@
 };
 
 &wifi0 {
+	qcom,ath10k-calibration-variant = "Mojo-C-100";
 	status = "okay";
 	nvmem-cell-names = "pre-calibration";
 	nvmem-cells = <&precal_art_1000>;
 };
 
 &wifi1 {
+	qcom,ath10k-calibration-variant = "Mojo-C-100";
 	status = "okay";
 	nvmem-cell-names = "pre-calibration";
 	nvmem-cells = <&precal_art_5000>;
