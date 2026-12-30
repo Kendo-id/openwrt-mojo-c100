@@ -30,5 +30,6 @@ mkdir -p files/lib/firmware/ath10k/QCA4019/hw1.0
 cp "$SRC/board-2.bin" files/lib/firmware/ath10k/QCA4019/hw1.0/board-2.bin
 
 N=$T/base-files/etc/board.d/02_network
-sed -i 's/^\tnetgear,rbs20)$/\tmojo,c-100|\\\n\tnetgear,rbs20)/' $N
+# port: lan (swport4) dan wan (swport5)
+sed -i '0,/^\t\*)$/s//\tmojo,c-100)\n\t\tucidef_set_interfaces_lan_wan "lan" "wan"\n\t\t;;\n&/' $N
 grep -q 'mojo,c-100' $N

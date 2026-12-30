@@ -74,7 +74,7 @@
 
 		reset {
 			label = "reset";
-			gpios = <&tlmm 4 GPIO_ACTIVE_LOW>;	/* polaritas: verifikasi */
+			gpios = <&tlmm 18 GPIO_ACTIVE_LOW>;
 			linux,code = <KEY_RESTART>;
 		};
 	};
@@ -109,6 +109,23 @@
 &cryptobam { status = "okay"; };
 
 &tlmm {
+	/* RF PA eksternal, sesuai DTB pabrik */
+	ext-pa-high-hog {
+		gpio-hog;
+		gpios = <44 GPIO_ACTIVE_HIGH>, <46 GPIO_ACTIVE_HIGH>;
+		output-high;
+		bias-pull-down;
+		line-name = "ext-pa-high";
+	};
+
+	ext-pa-low-hog {
+		gpio-hog;
+		gpios = <45 GPIO_ACTIVE_HIGH>, <47 GPIO_ACTIVE_HIGH>;
+		output-low;
+		bias-pull-down;
+		line-name = "ext-pa-low";
+	};
+
 	mdio_pins: mdio_pinmux {
 		mux_1 {
 			pins = "gpio53";
@@ -133,7 +150,7 @@
 
 	i2c_0_pins: i2c_0_pinmux {
 		mux {
-			pins = "gpio58", "gpio59";
+			pins = "gpio20", "gpio21";
 			function = "blsp_i2c0";
 			bias-disable;
 		};
@@ -279,14 +296,14 @@
 /* PHY 3 dan 4 (QCA8072) */
 &swport4 {
 	status = "okay";
-	label = "lan1";
+	label = "lan";
 	nvmem-cell-names = "mac-address";
 	nvmem-cells = <&macaddr_gmac0 0>;
 };
 
 &swport5 {
 	status = "okay";
-	label = "lan2";
+	label = "wan";
 	nvmem-cell-names = "mac-address";
 	nvmem-cells = <&macaddr_gmac0 1>;
 };
