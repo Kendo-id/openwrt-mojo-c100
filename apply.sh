@@ -16,7 +16,9 @@ define Device/mojo_c-100
 	DEVICE_DTS_CONFIG := config@ap.dk01.1-c1
 	KERNEL_SIZE := 4096k
 	IMAGE_SIZE := 64000k
-	DEVICE_PACKAGES := kmod-gpio-pca953x i2c-tools
+	DEVICE_PACKAGES := kmod-gpio-pca953x i2c-tools mdio-tools gpiod-tools \
+		block-mount kmod-usb3 kmod-usb-storage kmod-usb-storage-uas \
+		kmod-fs-ext4 kmod-fs-vfat kmod-fs-exfat kmod-fs-ntfs3 e2fsprogs
 	IMAGE/sysupgrade.bin := append-kernel | append-rootfs | pad-rootfs | append-metadata
 endef
 TARGET_DEVICES += mojo_c-100
@@ -33,3 +35,47 @@ N=$T/base-files/etc/board.d/02_network
 # port: lan (swport4) dan wan (swport5)
 sed -i '0,/^\t\*)$/s//\tmojo,c-100)\n\t\tucidef_set_interfaces_lan_wan "lan" "wan"\n\t\t;;\n&/' $N
 grep -q 'mojo,c-100' $N
+
+# trigger LED LAN/WAN (PHY)
+L=$T/base-files/etc/board.d/01_leds
+sed -i '/^case .*board.* in$/a\
+mojo,c-100)\
+\tfor i in 0 1; do\
+\t\tucidef_set_led_netdev "lan$i" "LAN$i" "90000.mdio-1:03:green:lan-$i" "lan"\
+\t\tucidef_set_led_netdev "wan$i" "WAN$i" "90000.mdio-1:04:green:wan-$i" "wan"\
+\tdone\
+\t;;' $L
+grep -q 'mojo,c-100' $L
+
+# SSID langsung aktif setelah flash bersih
+mkdir -p files/etc/uci-defaults
+cat > files/etc/uci-defaults/99-c100-wifi <<'WIFI'
+#!/bin/sh
+# Ganti di sini kalau mau. KEY minimal 8 karakter.
+SSID="Mojo-C100"
+KEY="mojoc100setup"
+
+# radio baru siap setelah driver ath10k termuat, jadi ditunggu di belakang
+(
+	i=0
+	while [ $i -lt 60 ]; do
+		uci -q get wireless.default_radio0 >/dev/null &&
+			uci -q get wireless.default_radio1 >/dev/null && break
+		sleep 2
+		/sbin/wifi config
+		i=$((i+1))
+	done
+	for r in 0 1; do
+		uci -q get wireless.default_radio$r >/dev/null || continue
+		uci set wireless.radio$r.disabled='0'
+		uci set wireless.radio$r.country='ID'
+		uci set wireless.default_radio$r.disabled='0'
+		uci set wireless.default_radio$r.ssid="$SSID"
+		uci set wireless.default_radio$r.encryption='psk2'
+		uci set wireless.default_radio$r.key="$KEY"
+	done
+	uci commit wireless
+	/sbin/wifi reload
+) >/dev/null 2>&1 &
+exit 0
+WIFI
