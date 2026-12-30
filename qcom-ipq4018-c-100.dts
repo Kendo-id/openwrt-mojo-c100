@@ -150,7 +150,7 @@
 
 	i2c_0_pins: i2c_0_pinmux {
 		mux {
-			pins = "gpio20", "gpio21";
+			pins = "gpio58", "gpio59";
 			function = "blsp_i2c0";
 			bias-disable;
 		};
@@ -290,6 +290,34 @@
 	reset-gpios = <&tlmm 62 GPIO_ACTIVE_LOW>;
 	reset-delay-us = <2000>;
 };
+&ethphy3 {
+	leds {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		/* indeks LED belum dites */
+		led@1 {
+			reg = <1>;
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_LAN;
+		};
+	};
+};
+
+&ethphy4 {
+	leds {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		/* indeks LED belum dites */
+		led@1 {
+			reg = <1>;
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_WAN;
+		};
+	};
+};
+
 &gmac { status = "okay"; };
 &switch { status = "okay"; };
 
