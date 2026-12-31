@@ -5,9 +5,9 @@ SRC=$(cd "$(dirname "$0")" && pwd)
 cd "$1"
 T=target/linux/ipq40xx
 cp "$SRC/qcom-ipq4018-c-100.dts" $T/files-6.12/arch/arm/boot/dts/qcom/
- 
+
 cat >> $T/image/generic.mk <<'MK'
- 
+
 define Device/mojo_c-100
 	$(call Device/FitzImage)
 	DEVICE_VENDOR := Mojo
@@ -23,19 +23,19 @@ define Device/mojo_c-100
 endef
 TARGET_DEVICES += mojo_c-100
 MK
- 
+
 # gabungkan dua chip SPI NOR (mtd-concat)
 echo 'CONFIG_MTD_VIRT_CONCAT=y' >> $T/config-6.12
- 
+
 # board file WiFi (data WP8331), menimpa board-2.bin bawaan
 mkdir -p files/lib/firmware/ath10k/QCA4019/hw1.0
 cp "$SRC/board-2.bin" files/lib/firmware/ath10k/QCA4019/hw1.0/board-2.bin
- 
+
 N=$T/base-files/etc/board.d/02_network
 # port: lan (swport4) dan wan (swport5)
 sed -i '0,/^\t\*)$/s//\tmojo,c-100)\n\t\tucidef_set_interfaces_lan_wan "lan" "wan"\n\t\t;;\n&/' $N
 grep -q 'mojo,c-100' $N
- 
+
 # trigger LED LAN/WAN (PHY)
 L=$T/base-files/etc/board.d/01_leds
 sed -i '/^case .*board.* in$/a\
@@ -46,14 +46,14 @@ mojo,c-100)\
 \tdone\
 \t;;' $L
 grep -q 'mojo,c-100' $L
- 
+
 # SSID langsung aktif setelah flash bersih
 mkdir -p files/etc/uci-defaults
 cat > files/etc/uci-defaults/99-c100-wifi <<'WIFI'
 #!/bin/sh
 # WiFi terbuka tanpa password.
 SSID="Mojo-C100"
- 
+
 # radio baru siap setelah driver ath10k termuat, jadi ditunggu di belakang
 (
 	i=0
@@ -77,13 +77,12 @@ SSID="Mojo-C100"
 ) >/dev/null 2>&1 &
 exit 0
 WIFI
- 
+
 # samakan vermagic dengan rilis resmi supaya kmod resmi bisa di-apk add
 R=https://downloads.openwrt.org/releases/25.12.7/targets/ipq40xx/generic
 H=$(wget -qO- $R/profiles.json | grep -o '"vermagic": *"[0-9a-f]*"' | cut -d'"' -f4)
 [ -n "$H" ]
 sed -i "/> \$(LINUX_DIR)\/\.vermagic\$/c\\	echo $H > \$(LINUX_DIR)/.vermagic" include/kernel-defaults.mk
- 
+
 mkdir -p files/etc/apk/repositories.d
 echo "$R/kmods/6.12.122-1-$H/packages.adb" > files/etc/apk/repositories.d/customfeeds.list
- 
