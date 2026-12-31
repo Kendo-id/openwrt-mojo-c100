@@ -1,5 +1,3 @@
-Apply
- · SH
 #!/bin/sh
 # Pakai: sh apply.sh <folder-source-openwrt>
 set -e
